@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>14MD — Ritual diário | Mariana Sardelli</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#7bd389;
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.03);
+      --font-sans: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font-sans); background:linear-gradient(180deg,#071226 0%, #081425 60%); color:#e6eef6;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:28px;
+    }
+    .app{
+      width:100%; max-width:980px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px; padding:18px; box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    header{display:flex; gap:18px; align-items:center; justify-content:space-between;}
+    .brand{display:flex; gap:12px; align-items:center;}
+    .brand .logo{
+      width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#3ec1ff);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#042023;font-size:18px;
+      box-shadow:0 6px 18px rgba(59,130,246,0.12);
+    }
+    h1{margin:0;font-size:18px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    main{margin-top:16px; display:grid; grid-template-columns: 1fr 340px; gap:16px;}
+    .panel{
+      background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.01));
+      border-radius:10px;padding:14px; border:1px solid rgba(255,255,255,0.02);
+    }
+
+    /* Left: ritual flow */
+    .steps{display:flex;flex-direction:column;gap:10px}
+    .step{
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:var(--glass);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .step .badge{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .step .info{flex:1}
+    .step h3{margin:0;font-size:15px}
+    .step p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .step .controls{display:flex;gap:8px;align-items:center}
+
+    .small-btn{
+      background:transparent;border:1px solid rgba(255,255,255,0.06);padding:6px 10px;border-radius:8px;color:var(--muted);
+      font-size:13px; cursor:pointer;
+    }
+    .small-btn.primary{background:linear-gradient(90deg,var(--accent),#3ec1ff); color:#042023;border:none}
+    .small-btn.ghost{background:transparent}
+
+    .session-controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+    .big-btn{
+      padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;
+      background:linear-gradient(90deg,var(--accent),#3ec1ff); color:#042023;
+    }
+    .secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    .timer{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;border-radius:10px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      text-align:center;
+    }
+    .timer .count{font-size:34px;font-weight:800}
+    .progress{height:10px;width:100%;background:rgba(255,255,255,0.04);border-radius:6px;margin-top:10px;overflow:hidden}
+    .progress > i{height:100%;display:block;width:0%;background:linear-gradient(90deg,var(--accent),#3ec1ff)}
+
+    /* Right column */
+    .right-col{display:flex;flex-direction:column;gap:12px}
+    .history-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding-right:6px}
+    .history-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);font-size:13px}
+    .achievement{padding:10px;border-radius:10px;text-align:center}
+    .badge-success{background:linear-gradient(90deg,var(--accent),#3ec1ff);color:#042023;padding:8px;border-radius:8px;font-weight:700}
+
+    /* settings */
+    .settings-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+    input[type="number"], input[type="text"]{
+      background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;padding:8px;border-radius:8px;width:100%;
+    }
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:900px){
+      main{grid-template-columns: 1fr; }
+      .right-col{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Aplicativo 14MD - Mariana Sardelli">
+    <header>
+      <div class="brand">
+        <div class="logo">14MD</div>
+        <div>
+          <h1>14MD — Ritual diário</h1>
+          <p class="lead">Criado por <strong>Mariana Sardelli</strong> — 14 minutos por dia, 6 etapas.</p>
+        </div>
+      </div>
+      <div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--muted)">Progresso contínuo</div>
+          <div id="streak" style="font-weight:700">— dias</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="ritual">
+        <h2 id="ritual" style="margin-top:0">Seu Ritual — Hoje</h2>
+
+        <div class="steps" id="stepsList" aria-live="polite">
+          <!-- Steps created by JS -->
+        </div>
+
+        <div class="session-controls">
+          <button id="startBtn" class="big-btn">Iniciar Sessão</button>
+          <button id="pauseBtn" class="small-btn secondary" disabled>Pausar</button>
+          <button id="resetBtn" class="small-btn ghost" title="Reiniciar sessão">Resetar</button>
+          <div style="margin-left:auto;color:var(--muted);font-size:13px">Tempo total: <strong id="totalTime">14</strong> min</div>
+        </div>
+
+        <div style="margin-top:12px" class="timer">
+          <div style="font-size:13px;color:var(--muted)">Etapa atual</div>
+          <div id="currentStepName" style="font-weight:800;margin-top:6px">—</div>
+          <div class="count" id="timeLeft">00:00</div>
+          <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+        </div>
+
+      </section>
+
+      <aside class="panel right-col" aria-labelledby="rightcol">
+        <div>
+          <h3 id="rightcol" style="margin:0 0 8px 0">Histórico & Conquistas</h3>
+
+          <div class="achievement">
+            <div id="todayStatus">Você ainda não completou todas as etapas hoje.</div>
+            <div style="margin-top:8px">
+              <span id="maxBadge" class="badge-success" style="display:none">✨ Realização Máxima ✨</span>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong style="font-size:13px;color:var(--muted)">Últimos dias</strong>
+            <div class="history-list" id="historyList" aria-live="polite">
+              <!-- history items -->
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <h4 style="margin:0 0 8px 0">Meus Rituais (editar)</h4>
+
+          <div id="settingsContainer">
+            <!-- settings rows injected -->
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="saveSettings" class="small-btn primary">Salvar</button>
+            <button id="restoreDefaults" class="small-btn ghost">Restaurar padrões</button>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <footer>
+      <div>App local — salvo no navegador. Para compartilhar com alunos: envie este arquivo.</div>
+    </footer>
+  </div>
+
+  <script>
+    // ====== Dados iniciais (padrões) ======
+    const DEFAULT_STEPS = [
+      { id: 'visualizacao', name: 'Visualização', minutes: 3, color: '#FFD166' },
+      { id: 'exercicio', name: 'Exercício físico', minutes: 3, color: '#06D6A0' },
+      { id: 'mentalizacao', name: 'Mentalização', minutes: 2, color: '#4D96FF' },
+      { id: 'gratidão', name: 'Gratidão & Afirmações', minutes: 2, color: '#CDB4DB' },
+      { id: 'planejamento', name: 'Planejamento do dia', minutes: 2, color: '#FFB4A2' },
+      { id: 'respiracao', name: 'Respiração & Silêncio', minutes: 2, color: '#A0E7E5' }
+    ];
+
+    // keys
+    const LS_KEY = '14md_user_config';
+    const LS_HISTORY = '14md_history';
+
+    // Estado em runtime
+    let steps = [];
+    let timer = null;
+    let currentIndex = 0;
+    let remainingSeconds = 0;
+    let sessionActive = false;
+    let paused = false;
+
+    // elementos
+    const stepsList = document.getElementById('stepsList');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const currentStepName = document.getElementById('currentStepName');
+    const timeLeft = document.getElementById('timeLeft');
+    const prog = document.getElementById('prog');
+    const totalTimeEl = document.getElementById('totalTime');
+    const historyList = document.getElementById('historyList');
+    const todayStatus = document.getElementById('todayStatus');
+    const maxBadge = document.getElementById('maxBadge');
+    const settingsContainer = document.getElementById('settingsContainer');
+    const saveSettings = document.getElementById('saveSettings');
+    const restoreDefaults = document.getElementById('restoreDefaults');
+    const streakEl = document.getElementById('streak');
+
+    // Utils
+    const minuteToSec = m => Math.max(1, Math.round(m*60));
+    function formatTime(sec){
+      const mm = Math.floor(sec/60).toString().padStart(2,'0');
+      const ss = (sec%60).toString().padStart(2,'0');
+      return mm+':'+ss;
+    }
+    function todayKey(){ // YYYY-MM-DD
+      const d = new Date();
+      const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // Load config
+    function loadConfig(){
+      const raw = localStorage.getItem(LS_KEY);
+      if(raw){
+        try{
+          const parsed = JSON.parse(raw);
+          if(Array.isArray(parsed.steps)) return parsed;
+        }catch(e){}
+      }
+      // default
+      return { steps: DEFAULT_STEPS };
+    }
+
+    function saveConfig(cfg){
+      localStorage.setItem(LS_KEY, JSON.stringify(cfg));
+    }
+
+    // History (map date -> {date, completedIds:[], totalMinutes})
+    function loadHistory(){
+      try{
+        return JSON.parse(localStorage.getItem(LS_HISTORY) || '{}');
+      }catch(e){
+        return {};
+      }
+    }
+    function saveHistory(hist){
+      localStorage.setItem(LS_HISTORY, JSON.stringify(hist));
+    }
+
+    // Render steps on left + settings
+    function renderUI(){
+      const cfg = loadConfig();
+      steps = cfg.steps.map(s => ({...s}));
+      stepsList.innerHTML = '';
+      settingsContainer.innerHTML = '';
+
+      steps.forEach((s, idx) => {
+        // step card
+        const card = document.createElement('div');
+        card.className = 'step';
+        card.innerHTML = `
+          <div class="badge" style="background:${s.color};color:#042023">${idx+1}</div>
+          <div class="info">
+            <h3>${s.name}</h3>
+            <p>${s.minutes} min</p>
+          </div>
+          <div class="controls">
+            <button class="small-btn ghost" data-idx="${idx}" title="Marcar como concluída">✔</button>
+          </div>
+        `;
+        stepsList.appendChild(card);
+
+        // settings row
+        const row = document.createElement('div');
+        row.className = 'settings-row';
+        row.innerHTML = `
+          <div style="flex:1">
+            <label>Nome da etapa ${idx+1}</label>
+            <input type="text" data-setting="name" data-idx="${idx}" value="${s.name}" />
+          </div>
+          <div style="width:110px">
+            <label>Minutos</label>
+            <input type="number" min="0.2" step="0.1" data-setting="minutes" data-idx="${idx}" value="${s.minutes}" />
+          </div>
+        `;
+        settingsContainer.appendChild(row);
+      });
+
+      // adicionar handlers para marcar concluída rapidamente
+      stepsList.querySelectorAll('button[data-idx]').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const idx = Number(e.currentTarget.dataset.idx);
+          markStepDoneManually(idx);
+        });
+      });
+
+      // preencher total
+      const total = steps.reduce((acc,s)=>acc + Number(s.minutes),0);
+      totalTimeEl.textContent = (Math.round(total*10)/10).toString();
+
+      // settings inputs handlers
+      settingsContainer.querySelectorAll('input').forEach(inp=>{
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.idx);
+          const key = inp.dataset.setting;
+          if(key === 'name') steps[idx].name = inp.value;
+          else if(key === 'minutes') steps[idx].minutes = Math.max(0.1, Number(inp.value));
+          // live update left panel minutes text
+          const info = stepsList.children[idx].querySelector('.info p');
+          if(info) info.textContent = `${steps[idx].minutes} min`;
+          const total = steps.reduce((acc,s)=>acc + Number(s.minutes),0);
+          totalTimeEl.textContent = (Math.round(total*10)/10).toString();
+        });
+      });
+    }
+
+    // Start session
+    function startSession(){
+      if(sessionActive){
+        // resume if paused
+        if(paused){
+          paused = false; pauseBtn.textContent = 'Pausar'; startTimers();
+        }
+        return;
+      }
+      sessionActive = true;
+      paused = false;
+      currentIndex = 0;
+      // store today's progress object (if absent)
+      const hist = loadHistory();
+      const key = todayKey();
+      if(!hist[key]) hist[key] = { date:key, completedIds:[], minutes: steps.reduce((a,s)=>a+s.minutes,0) };
+      saveHistory(hist);
+      // start first step
+      startStep(currentIndex);
+      renderHistory();
+      startBtn.textContent = 'Sessão em andamento';
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+    }
+
+    // start a specific step by index
+    function startStep(idx){
+      if(idx >= steps.length){ finishSession(); return; }
+      const s = steps[idx];
+      currentStepName.textContent = s.name;
+      remainingSeconds = minuteToSec(s.minutes);
+      updateTimerUI();
+      // progress: 0 for step
+      prog.style.width = '0%';
+      // countdown tick
+      startTimers();
+    }
+
+    function startTimers(){
+      clearInterval(timer);
+      const stepTotal = minuteToSec(steps[currentIndex].minutes);
+      const start = Date.now();
+      let last = start;
+      timer = setInterval(()=>{
+        if(paused) return;
+        const delta = Math.round((Date.now() - last)/1000);
+        if(delta>0){
+          last = Date.now();
+        }
+        remainingSeconds--;
+        if(remainingSeconds <= 0){
+          // mark completed
+          markStepCompleted(currentIndex);
+          clearInterval(timer);
+          currentIndex++;
+          if(currentIndex < steps.length){
+            setTimeout(()=> startStep(currentIndex), 700); // pequeno intervalo entre etapas
+          } else {
+            finishSession();
+          }
+        }
+        // update progress bar for this step
+        const elapsed = stepTotal - remainingSeconds;
+        const pct = Math.max(0, Math.min(100, Math.round((elapsed/stepTotal)*100)));
+        prog.style.width = pct + '%';
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function updateTimerUI(){
+      timeLeft.textContent = formatTime(Math.max(0, remainingSeconds));
+    }
+
+    function pauseSession(){
+      if(!sessionActive) return;
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Retomar' : 'Pausar';
+    }
+
+    function resetSession(){
+      clearInterval(timer);
+      sessionActive = false;
+      paused = false;
+      currentIndex = 0;
+      remainingSeconds = 0;
+      currentStepName.textContent = '—';
+      timeLeft.textContent = '00:00';
+      prog.style.width = '0%';
+      startBtn.disabled = false;
+      startBtn.textContent = 'Iniciar Sessão';
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+    }
+
+    // mark step completed (automatic)
+    function markStepCompleted(idx){
+      const hist = loadHistory();
+      const key = todayKey();
+      if(!hist[key]) hist[key] = { date:key, completedIds:[], minutes: steps.reduce((a,s)=>a+s.minutes,0) };
+      const id = steps[idx].id || ('step'+idx);
+      if(!hist[key].completedIds.includes(id)) hist[key].completedIds.push(id);
+      saveHistory(hist);
+      renderHistory();
+    }
+
+    // manual mark (user clicks)
+    function markStepDoneManually(idx){
+      markStepCompleted(idx);
+      // small visual feedback: flash
+      const el = stepsList.children[idx];
+      if(el){
+        el.style.transition = 'transform 0.12s';
+        el.style.transform = 'scale(0.995)';
+        setTimeout(()=> el.style.transform = 'scale(1)', 160);
+      }
+    }
+
+    function finishSession(){
+      clearInterval(timer);
+      sessionActive = false;
+      paused = false;
+      startBtn.disabled = false;
+      startBtn.textContent = 'Iniciar Sessão';
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+      currentStepName.textContent = 'Concluído';
+      remainingSeconds = 0;
+      timeLeft.textContent = '00:00';
+      prog.style.width = '100%';
+      // final render
+      renderHistory();
+    }
+
+    // History render
+    function renderHistory(){
+      const hist = loadHistory();
+      const keys = Object.keys(hist).sort((a,b)=> b.localeCompare(a)); // desc
+      historyList.innerHTML = '';
+      let last7 = keys.slice(0, 12);
+      last7.forEach(k=>{
+        const it = hist[k];
+        const completed = it.completedIds ? it.completedIds.length : 0;
+        const total = steps.length;
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `<div>${k}</div><div>${completed}/${total} etapas</div>`;
+        if(completed >= total){
+          const strong = document.createElement('div');
+          strong.className = 'badge-success';
+          strong.textContent = '✔ Completo';
+          div.appendChild(strong);
+        }
+        historyList.appendChild(div);
+      });
+
+      // Today's status
+      const today = hist[todayKey()];
+      const completedToday = today ? (today.completedIds ? today.completedIds.length : 0) : 0;
+      if(completedToday >= steps.length){
+        todayStatus.textContent = 'Parabéns — você completou todas as etapas hoje!';
+        maxBadge.style.display = 'inline-block';
+      } else {
+        todayStatus.textContent = `Hoje: ${completedToday} de ${steps.length} etapas concluídas.`;
+        maxBadge.style.display = 'none';
+      }
+
+      // streak calculation (consecutive days up to today)
+      const streak = calculateStreak(hist);
+      streakEl.textContent = `${streak} dia(s)`;
+    }
+
+    function calculateStreak(hist){
+      // count consecutive days ending today where completed == steps.length
+      const today = new Date();
+      let count = 0;
+      for(let i=0;i<365;i++){
+        const d = new Date();
+        d.setDate(today.getDate() - i);
+        const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+        if(hist[key] && hist[key].completedIds && hist[key].completedIds.length >= steps.length){
+          count++;
+        } else {
+          break;
+        }
+      }
+      return count;
+    }
+
+    // handlers save settings
+    saveSettings.addEventListener('click', ()=>{
+      // read settings inputs
+      const cfg = { steps: [] };
+      settingsContainer.querySelectorAll('.settings-row').forEach((row, idx)=>{
+        const name = row.querySelector('input[data-setting="name"]').value.trim() || `Etapa ${idx+1}`;
+        const minutes = Math.max(0.1, Number(row.querySelector('input[data-setting="minutes"]').value) || 0.1);
+        // preserve id and color if existed
+        const old = steps[idx] || {};
+        cfg.steps.push({
+          id: old.id || ('step'+idx),
+          name,
+          minutes,
+          color: old.color || '#777'
+        });
+      });
+      saveConfig(cfg);
+      renderUI();
+      renderHistory();
+      alert('Configurações salvas localmente!');
+    });
+
+    restoreDefaults.addEventListener('click', ()=>{
+      if(!confirm('Restaurar as etapas ao padrão? Isso substituirá alterações locais.')) return;
+      saveConfig({ steps: DEFAULT_STEPS });
+      renderUI();
+      renderHistory();
+    });
+
+    // session controls
+    startBtn.addEventListener('click', startSession);
+    pauseBtn.addEventListener('click', pauseSession);
+    resetBtn.addEventListener('click', () => {
+      if(confirm('Deseja realmente resetar a sessão atual?')) resetSession();
+    });
+
+    // initial load
+    (function init(){
+      renderUI();
+      renderHistory();
+      // keyboard shortcuts for conveniência:
+      window.addEventListener('keydown', (e)=>{
+        if(e.key === ' ' && document.activeElement.tagName !== 'INPUT'){ // space toggles start/pause
+          e.preventDefault();
+          if(!sessionActive) startSession();
+          else pauseSession();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
